@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qc_inspection_view_search" model="ir.ui.view">
+        <field name="name">qc.inspection.search</field>
+        <field name="model">qc.inspection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="partner_id"/>
+                <field name="qc_point_id"/>
+                <field name="team_id"/>
+                <field name="assigned_user_id"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="sampling" string="Sampling" domain="[('state','=','sampling')]"/>
+                <filter name="testing" string="Testing" domain="[('state','=','testing')]"/>
+                <filter name="submitted" string="Submitted" domain="[('state','=','submitted')]"/>
+                <filter name="approved" string="Approved" domain="[('state','=','approved')]"/>
+                <filter name="on_hold" string="On Hold" domain="[('state','=','on_hold')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state','=','rejected')]"/>
+                <filter name="failed" string="Failed Evaluation" domain="[('evaluation_result','=','fail')]"/>
+                <filter name="my_inspections" string="Assigned to Me"
+                        domain="[('assigned_user_id','=',uid)]"/>
+                <group>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_source" string="Source" context="{'group_by':'source_type'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by':'product_id'}"/>
+                    <filter name="group_team" string="Team" context="{'group_by':'team_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="qc_inspection_view_list" model="ir.ui.view">
+        <field name="name">qc.inspection.list</field>
+        <field name="model">qc.inspection</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'approved'" decoration-danger="state == 'rejected' or evaluation_result == 'fail'"
+                  decoration-warning="state == 'on_hold'" decoration-info="state == 'submitted'">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="source_type"/>
+                <field name="inspection_qty"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                       decoration-danger="state in ['rejected']" decoration-info="state == 'submitted'"/>
+                <field name="evaluation_result" widget="badge" decoration-success="evaluation_result == 'pass'"
+                       decoration-danger="evaluation_result == 'fail'"/>
+                <field name="team_id" optional="show"/>
+                <field name="assigned_user_id" optional="hide"/>
+                <field name="create_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qc_inspection_view_form" model="ir.ui.view">
+        <field name="name">qc.inspection.form</field>
+        <field name="model">qc.inspection</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start Inspection" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_generate_samples" type="object" string="Generate Samples" class="oe_highlight"
+                            invisible="state not in ['draft','sampling'] or sample_count &gt; 0"/>
+                    <button name="action_submit" type="object" string="Submit for Review" class="oe_highlight"
+                            invisible="state not in ['sampling','testing','on_hold']"/>
+                    <button name="action_approve" type="object" string="Approve" class="oe_highlight"
+                            invisible="state != 'submitted'" groups="cafe_qc.group_qc_manager"/>
+                    <button name="action_hold" type="object" string="Put On Hold"
+                            invisible="state not in ['submitted','approved']" groups="cafe_qc.group_qc_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ['submitted','on_hold','testing','sampling']"
+                            groups="cafe_qc.group_qc_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ['approved','rejected','cancelled']"/>
+                    <button name="action_view_stock_moves" type="object" string="View Stock Movement"
+                            invisible="state not in ['approved','rejected']"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,sampling,testing,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_samples" type="object" class="oe_stat_button" icon="fa-flask">
+                            <field name="sample_count" widget="statinfo" string="Samples"/>
+                        </button>
+                        <button name="action_view_results" type="object" class="oe_stat_button" icon="fa-check-square-o">
+                            <field name="failed_result_count" widget="statinfo" string="Failed Tests"/>
+                        </button>
+                        <button name="action_view_stock_moves" type="object" class="oe_stat_button" icon="fa-truck">
+                            <span class="o_stat_text">Stock Moves</span>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Approved" bg_color="bg-success" invisible="state != 'approved'"/>
+                    <widget name="web_ribbon" title="Rejected" bg_color="bg-danger" invisible="state != 'rejected'"/>
+                    <div class="oe_title">
+                        <label for="name" string="Inspection"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Product &amp; Batch">
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="inspection_qty"/>
+                            <field name="uom_id" invisible="1"/>
+                            <field name="warehouse_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Source &amp; Assignment">
+                            <field name="source_type"/>
+                            <field name="origin"/>
+                            <field name="picking_id" invisible="source_type not in ['purchase','delivery']"/>
+                            <field name="production_id" invisible="source_type != 'manufacturing'"/>
+                            <field name="partner_id"/>
+                            <field name="team_id"/>
+                            <field name="assigned_user_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details" name="details">
+                            <group>
+                                <group string="Frozen Configuration">
+                                    <field name="qc_point_id"/>
+                                    <field name="spec_id"/>
+                                    <field name="specification_version"/>
+                                    <field name="sampling_plan_id"/>
+                                    <field name="planned_sample_qty"/>
+                                    <field name="require_approval"/>
+                                    <field name="has_lab_work" invisible="1"/>
+                                </group>
+                                <group string="Submission &amp; Decision">
+                                    <field name="submitted_by" readonly="1"/>
+                                    <field name="submitted_at" readonly="1"/>
+                                    <field name="approved_by" readonly="1"/>
+                                    <field name="approved_at" readonly="1"/>
+                                    <field name="rejection_reason" invisible="state != 'rejected'"/>
+                                </group>
+                            </group>
+                            <group string="Notes"><field name="notes" nolabel="1"/></group>
+                        </page>
+                        <page string="Samples" name="samples">
+                            <field name="sample_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="selected_unit_reference"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                                    <field name="overall_result" widget="badge" decoration-success="overall_result == 'pass'"
+                                           decoration-danger="overall_result == 'fail'"/>
+                                    <field name="overall_severity"/>
+                                    <field name="result_count"/>
+                                    <field name="is_lab_sample" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Evaluation" name="evaluation">
+                            <group>
+                                <group>
+                                    <field name="evaluation_result" widget="badge"
+                                           decoration-success="evaluation_result == 'pass'"
+                                           decoration-danger="evaluation_result == 'fail'"/>
+                                    <field name="sample_count"/>
+                                    <field name="sample_done_count"/>
+                                </group>
+                                <group>
+                                    <field name="result_count"/>
+                                    <field name="failed_result_count"/>
+                                </group>
+                            </group>
+                            <group string="Automatic Batch Evaluation (configurable acceptance rules)">
+                                <field name="evaluation_detail" nolabel="1" readonly="1"/>
+                            </group>
+                            <group string="Laboratory / Evidence Attachments">
+                                <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="Dispositions" name="dispositions">
+                            <field name="disposition_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="kind"/>
+                                    <field name="qty"/>
+                                    <field name="source_location_id"/>
+                                    <field name="dest_location_id"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="qc_inspection_action" model="ir.actions.act_window">
+        <field name="name">Inspections</field>
+        <field name="res_model">qc.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="qc_inspection_view_search"/>
+        <field name="context">{'search_default_submitted': 0}</field>
+    </record>
+    <record id="qc_inspection_action_manager" model="ir.actions.act_window">
+        <field name="name">Pending Manager Review</field>
+        <field name="res_model">qc.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'submitted')]</field>
+        <field name="search_view_id" ref="qc_inspection_view_search"/>
+    </record>
+</odoo>

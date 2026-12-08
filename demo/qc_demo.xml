@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Configure the main warehouse for the QC routes BEFORE creating QC records -->
+        <function model="stock.warehouse" name="action_configure_qc">
+            <value eval="[ref('stock.warehouse0')]"/>
+        </function>
+
+        <!-- Demo user access (all demonstration screens are visible to the admin) -->
+        <record id="base.user_admin" model="res.users">
+            <field name="group_ids" eval="[(4, ref('cafe_qc.group_qc_manager'))]"/>
+        </record>
+
+        <!-- Categories & products -->
+        <record id="qc_demo_cat_raw" model="product.category">
+            <field name="name">QC Demo - Raw Materials</field>
+        </record>
+        <record id="qc_demo_cat_bakery" model="product.category">
+            <field name="name">QC Demo - Bakery Finished Goods</field>
+        </record>
+        <record id="qc_demo_product_milk" model="product.product">
+            <field name="name">Milk (demo)</field>
+            <field name="categ_id" ref="qc_demo_cat_raw"/>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="uom_id" ref="uom.product_uom_litre"/>
+        </record>
+        <record id="qc_demo_product_coffee" model="product.product">
+            <field name="name">Coffee Beans (demo)</field>
+            <field name="categ_id" ref="qc_demo_cat_raw"/>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+        </record>
+        <record id="qc_demo_product_flour" model="product.product">
+            <field name="name">Flour (demo)</field>
+            <field name="categ_id" ref="qc_demo_cat_raw"/>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+        </record>
+        <record id="qc_demo_product_bread" model="product.product">
+            <field name="name">Bread (demo)</field>
+            <field name="categ_id" ref="qc_demo_cat_bakery"/>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+        </record>
+
+        <!-- Reusable tests -->
+        <record id="qc_demo_test_weight" model="qc.test">
+            <field name="name">Weight</field>
+            <field name="code">WGT</field>
+            <field name="result_type">measurement</field>
+            <field name="uom_id" ref="uom.product_uom_gram"/>
+            <field name="decimal_places">2</field>
+        </record>
+        <record id="qc_demo_test_smell" model="qc.test">
+            <field name="name">Smell</field>
+            <field name="code">SML</field>
+            <field name="result_type">selection</field>
+        </record>
+        <record id="qc_demo_test_smell_good" model="qc.test.option">
+            <field name="test_id" ref="qc_demo_test_smell"/>
+            <field name="name">Good</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="qc_demo_test_smell_weak" model="qc.test.option">
+            <field name="test_id" ref="qc_demo_test_smell"/>
+            <field name="name">Weak</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="qc_demo_test_smell_bad" model="qc.test.option">
+            <field name="test_id" ref="qc_demo_test_smell"/>
+            <field name="name">Bad</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="qc_demo_test_size" model="qc.test">
+            <field name="name">Size</field>
+            <field name="code">SIZ</field>
+            <field name="result_type">measurement</field>
+            <field name="uom_id" ref="uom.product_uom_cm"/>
+            <field name="decimal_places">2</field>
+        </record>
+        <record id="qc_demo_test_packaging" model="qc.test">
+            <field name="name">Packaging Integrity</field>
+            <field name="code">PKG</field>
+            <field name="result_type">pass_fail</field>
+        </record>
+        <record id="qc_demo_test_acidity" model="qc.test">
+            <field name="name">Acidity (Laboratory)</field>
+            <field name="code">ACI</field>
+            <field name="result_type">measurement</field>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="decimal_places">2</field>
+            <field name="is_lab_test" eval="True"/>
+        </record>
+
+        <!-- Bread finished-product specification V1 (illustrative business values only) -->
+        <record id="qc_demo_spec_bread" model="qc.spec">
+            <field name="name">Bread Finished Product</field>
+            <field name="version">1.0</field>
+            <field name="product_tmpl_id" ref="qc_demo_product_bread_product_template"/>
+            <field name="note">&lt;p&gt;Demo business configuration only — these are illustrative values, not food-safety standards.&lt;/p&gt;</field>
+        </record>
+        <record id="qc_demo_spec_line_weight" model="qc.spec.line">
+            <field name="spec_id" ref="qc_demo_spec_bread"/>
+            <field name="test_id" ref="qc_demo_test_weight"/>
+            <field name="sequence">10</field>
+            <field name="min_value">45.0</field>
+            <field name="max_value">55.0</field>
+            <field name="failure_severity">major</field>
+        </record>
+        <record id="qc_demo_spec_line_smell" model="qc.spec.line">
+            <field name="spec_id" ref="qc_demo_spec_bread"/>
+            <field name="test_id" ref="qc_demo_test_smell"/>
+            <field name="sequence">20</field>
+            <field name="failure_severity">major</field>
+        </record>
+        <record id="qc_demo_map_smell_good" model="qc.spec.option.map">
+            <field name="spec_line_id" ref="qc_demo_spec_line_smell"/>
+            <field name="option_id" ref="qc_demo_test_smell_good"/>
+            <field name="sequence">1</field>
+            <field name="accepted" eval="True"/>
+        </record>
+        <record id="qc_demo_map_smell_weak" model="qc.spec.option.map">
+            <field name="spec_line_id" ref="qc_demo_spec_line_smell"/>
+            <field name="option_id" ref="qc_demo_test_smell_weak"/>
+            <field name="sequence">2</field>
+            <field name="accepted" eval="False"/>
+            <field name="failure_severity">minor</field>
+        </record>
+        <record id="qc_demo_map_smell_bad" model="qc.spec.option.map">
+            <field name="spec_line_id" ref="qc_demo_spec_line_smell"/>
+            <field name="option_id" ref="qc_demo_test_smell_bad"/>
+            <field name="sequence">3</field>
+            <field name="accepted" eval="False"/>
+            <field name="failure_severity">major</field>
+        </record>
+        <record id="qc_demo_spec_line_size" model="qc.spec.line">
+            <field name="spec_id" ref="qc_demo_spec_bread"/>
+            <field name="test_id" ref="qc_demo_test_size"/>
+            <field name="sequence">30</field>
+            <field name="min_value">10.0</field>
+            <field name="max_value">12.0</field>
+            <field name="failure_severity">major</field>
+        </record>
+        <record id="qc_demo_spec_line_packaging" model="qc.spec.line">
+            <field name="spec_id" ref="qc_demo_spec_bread"/>
+            <field name="test_id" ref="qc_demo_test_packaging"/>
+            <field name="sequence">40</field>
+            <field name="failure_severity">critical</field>
+        </record>
+        <record id="qc_demo_spec_line_acidity" model="qc.spec.line">
+            <field name="spec_id" ref="qc_demo_spec_bread"/>
+            <field name="test_id" ref="qc_demo_test_acidity"/>
+            <field name="sequence">50</field>
+            <field name="min_value">5.5</field>
+            <field name="max_value">6.5</field>
+            <field name="failure_severity">minor</field>
+            <field name="lab_required" eval="True"/>
+        </record>
+        <function model="qc.spec" name="action_approve">
+            <value eval="[ref('qc_demo_spec_bread')]"/>
+        </function>
+
+        <!-- Sampling plan: 8 fixed samples; 0 critical, 0 major, 1 minor failed unit allowed -->
+        <record id="qc_demo_plan_bread" model="qc.sampling.plan">
+            <field name="name">Bread Sampling Plan (8 units)</field>
+            <field name="size_method">fixed</field>
+            <field name="fixed_sample_qty">8</field>
+            <field name="minimum_sample_qty">1</field>
+            <field name="selection_method">random</field>
+        </record>
+        <record id="qc_demo_rule_critical" model="qc.sampling.acceptance.rule">
+            <field name="plan_id" ref="qc_demo_plan_bread"/>
+            <field name="severity">critical</field>
+            <field name="max_failed_sample_units">0</field>
+        </record>
+        <record id="qc_demo_rule_major" model="qc.sampling.acceptance.rule">
+            <field name="plan_id" ref="qc_demo_plan_bread"/>
+            <field name="severity">major</field>
+            <field name="max_failed_sample_units">0</field>
+        </record>
+        <record id="qc_demo_rule_minor" model="qc.sampling.acceptance.rule">
+            <field name="plan_id" ref="qc_demo_plan_bread"/>
+            <field name="severity">minor</field>
+            <field name="max_failed_sample_units">1</field>
+        </record>
+
+        <!-- Team -->
+        <record id="qc_demo_team_bakery" model="qc.team">
+            <field name="name">Bakery QC Team</field>
+            <field name="manager_id" ref="base.user_admin"/>
+        </record>
+
+        <!-- Quality Control Points -->
+        <record id="qc_demo_point_manufacturing" model="qc.point">
+            <field name="name">Bread Manufacturing Output</field>
+            <field name="operation_type">manufacturing</field>
+            <field name="frequency">mandatory</field>
+            <field name="product_ids" eval="[(6, 0, [ref('qc_demo_product_bread')])]"/>
+            <field name="spec_id" ref="qc_demo_spec_bread"/>
+            <field name="sampling_plan_id" ref="qc_demo_plan_bread"/>
+            <field name="team_id" ref="qc_demo_team_bakery"/>
+            <field name="priority">20</field>
+        </record>
+        <record id="qc_demo_point_delivery" model="qc.point">
+            <field name="name">Bread Outgoing Delivery</field>
+            <field name="operation_type">delivery</field>
+            <field name="frequency">mandatory</field>
+            <field name="product_ids" eval="[(6, 0, [ref('qc_demo_product_bread')])]"/>
+            <field name="spec_id" ref="qc_demo_spec_bread"/>
+            <field name="sampling_plan_id" ref="qc_demo_plan_bread"/>
+            <field name="team_id" ref="qc_demo_team_bakery"/>
+            <field name="priority">20</field>
+        </record>
+    </data>
+</odoo>

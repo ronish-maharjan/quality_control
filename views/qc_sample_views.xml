@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qc_sample_result_view_tree" model="ir.ui.view">
+        <field name="name">qc.sample.result.list</field>
+        <field name="model">qc.sample.result</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-danger="result == 'fail'" decoration-success="result == 'pass'">
+                <field name="specification_line_id" invisible="1"/>
+                <field name="test_id" readonly="1"/>
+                <field name="result_type" invisible="1"/>
+                <field name="uom_id" invisible="1" optional="show"/>
+                <field name="numeric_value" invisible="result_type != 'measurement'"/>
+                <field name="boolean_value" invisible="result_type != 'pass_fail'"/>
+                <field name="selected_option_id" invisible="result_type != 'selection'"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="text_value" optional="hide"/>
+                <field name="lab_required" invisible="1"/>
+                <field name="result" readonly="1" widget="badge" decoration-success="result == 'pass'"
+                       decoration-danger="result == 'fail'"/>
+                <field name="failure_severity" readonly="1" optional="show"/>
+                <field name="min_value" invisible="1"/>
+                <field name="max_value" invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qc_sample_result_view_form" model="ir.ui.view">
+        <field name="name">qc.sample.result.form</field>
+        <field name="model">qc.sample.result</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="test_id" string="Test"/>
+                        <h1><field name="test_id" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="result_type" invisible="1"/>
+                            <field name="specification_line_id" readonly="1"/>
+                            <field name="uom_id" invisible="1"/>
+                            <field name="min_value" invisible="result_type != 'measurement'" readonly="1"/>
+                            <field name="max_value" invisible="result_type != 'measurement'" readonly="1"/>
+                            <field name="lab_required" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="result" readonly="1" widget="badge" decoration-success="result == 'pass'"
+                                   decoration-danger="result == 'fail'"/>
+                            <field name="failure_severity" readonly="1"/>
+                            <field name="tested_by" readonly="1"/>
+                            <field name="tested_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Enter Result">
+                        <field name="numeric_value" invisible="result_type != 'measurement'"/>
+                        <field name="boolean_value" invisible="result_type != 'pass_fail'"/>
+                        <field name="selected_option_id" invisible="result_type != 'selection'"/>
+                        <field name="text_value"/>
+                    </group>
+                    <group string="Evidence / Lab Report">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="qc_sample_view_search" model="ir.ui.view">
+        <field name="name">qc.sample.search</field>
+        <field name="model">qc.sample</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="inspection_id"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="assigned_to"/>
+                <filter name="lab" string="Laboratory Samples" domain="[('is_lab_sample','=',True)]"/>
+                <filter name="failed" string="Failed Samples" domain="[('overall_result','=','fail')]"/>
+                <group>
+                    <filter name="group_inspection" string="Inspection" context="{'group_by':'inspection_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="qc_sample_view_list" model="ir.ui.view">
+        <field name="name">qc.sample.list</field>
+        <field name="model">qc.sample</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'done' and overall_result == 'pass'"
+                  decoration-danger="overall_result == 'fail'">
+                <field name="name"/>
+                <field name="inspection_id"/>
+                <field name="product_id" optional="hide"/>
+                <field name="lot_id" optional="hide"/>
+                <field name="selected_unit_reference"/>
+                <field name="assigned_to" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="overall_result" widget="badge" decoration-success="overall_result == 'pass'"
+                       decoration-danger="overall_result == 'fail'"/>
+                <field name="overall_severity"/>
+                <field name="is_lab_sample" optional="show"/>
+                <field name="retest_no" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qc_sample_view_form" model="ir.ui.view">
+        <field name="name">qc.sample.form</field>
+        <field name="model">qc.sample</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_mark_done" type="object" string="Mark Tested" class="oe_highlight"
+                            invisible="state == 'done'"/>
+                    <button name="action_retest" type="object" string="Create Retest"
+                            invisible="inspection_id.state not in ['sampling','testing','on_hold']"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_inspection" type="object" class="oe_stat_button" icon="fa-clipboard">
+                            <span class="o_stat_text">Inspection</span>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Failed" bg_color="bg-danger" invisible="overall_result != 'fail'"/>
+                    <widget name="web_ribbon" title="Passed" bg_color="bg-success" invisible="overall_result != 'pass'"/>
+                    <div class="oe_title">
+                        <label for="name" string="Sample"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inspection_id" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="lot_id" readonly="1"/>
+                            <field name="selected_unit_reference" placeholder="Container / unit reference"/>
+                        </group>
+                        <group>
+                            <field name="assigned_to"/>
+                            <field name="collected_by" readonly="1"/>
+                            <field name="collected_at" readonly="1"/>
+                            <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                            <field name="overall_result" readonly="1"/>
+                            <field name="overall_severity" readonly="1"/>
+                            <field name="retest_no" invisible="retest_no == 0"/>
+                            <field name="parent_sample_id" invisible="not parent_sample_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Required Tests (criteria from the frozen specification; do not re-enter limits)">
+                        <field name="result_ids" nolabel="1">
+                            <list string="Test Results" editable="bottom">
+                                <field name="test_id" readonly="1"/>
+                                <field name="result_type" invisible="1"/>
+                                <field name="uom_id" invisible="1"/>
+                                <field name="numeric_value" invisible="result_type != 'measurement'"/>
+                                <field name="boolean_value" invisible="result_type != 'pass_fail'"/>
+                                <field name="selected_option_id" invisible="result_type != 'selection'"/>
+                                <field name="result" readonly="1" widget="badge" decoration-success="result == 'pass'"
+                                       decoration-danger="result == 'fail'"/>
+                                <field name="failure_severity" readonly="1"/>
+                                <field name="min_value" invisible="1"/>
+                                <field name="max_value" invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Lab Reports / Evidence">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                    </group>
+                    <div class="oe_chatter">
+                        <field name="message_ids"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="qc_sample_action" model="ir.actions.act_window">
+        <field name="name">Samples</field>
+        <field name="res_model">qc.sample</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="qc_sample_view_search"/>
+    </record>
+
+    <record id="qc_lab_result_view_search" model="ir.ui.view">
+        <field name="name">qc.sample.result.search</field>
+        <field name="model">qc.sample.result</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="test_id"/>
+                <field name="sample_id"/>
+                <field name="inspection_id"/>
+            </search>
+        </field>
+    </record>
+    <record id="qc_lab_result_action" model="ir.actions.act_window">
+        <field name="name">Laboratory Results</field>
+        <field name="res_model">qc.sample.result</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('lab_required', '=', True)]</field>
+        <field name="search_view_id" ref="qc_lab_result_view_search"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Laboratory test results appear here once samples are generated from a specification with lab-required tests.</p></field>
+    </record>
+</odoo>

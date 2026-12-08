@@ -1,0 +1,55 @@
+id,name,model_id,group_id/id,operation,domain
+access_qc_team_manager,qc.team manager,qc.team,cafe_qc.group_qc_manager,crud,
+access_qc_team_inspector,qc.team inspector,qc.team,cafe_qc.group_qc_inspector,r,
+access_qc_team_lab,qc.team lab,qc.team,cafe_qc.group_qc_lab_tech,r,
+access_qc_test_manager,qc.test manager,qc.test,cafe_qc.group_qc_manager,crud,
+access_qc_test_inspector,qc.test inspector,qc.test,cafe_qc.group_qc_inspector,r,
+access_qc_test_lab,qc.test lab,qc.test,cafe_qc.group_qc_lab_tech,r,
+access_qc_test_option_manager,qc.test.option manager,qc.test.option,cafe_qc.group_qc_manager,crud,
+access_qc_test_option_inspector,qc.test.option inspector,qc.test.option,cafe_qc.group_qc_inspector,r,
+access_qc_test_option_lab,qc.test.option lab,qc.test.option,cafe_qc.group_qc_lab_tech,r,
+access_qc_spec_manager,qc.spec manager,qc.spec,cafe_qc.group_qc_manager,crud,
+access_qc_spec_inspector,qc.spec inspector,qc.spec,cafe_qc.group_qc_inspector,r,
+access_qc_spec_lab,qc.spec lab,qc.spec,cafe_qc.group_qc_lab_tech,r,
+access_qc_spec_line_manager,qc.spec.line manager,qc.spec.line,cafe_qc.group_qc_manager,crud,
+access_qc_spec_line_inspector,qc.spec.line inspector,qc.spec.line,cafe_qc.group_qc_inspector,r,
+access_qc_spec_line_lab,qc.spec.line lab,qc.spec.line,cafe_qc.group_qc_lab_tech,r,
+access_qc_spec_option_map_manager,qc.spec.option.map manager,qc.spec.option.map,cafe_qc.group_qc_manager,crud,
+access_qc_spec_option_map_inspector,qc.spec.option.map inspector,qc.spec.option.map,cafe_qc.group_qc_inspector,r,
+access_qc_spec_option_map_lab,qc.spec.option.map lab,qc.spec.option.map,cafe_qc.group_qc_lab_tech,r,
+access_qc_plan_manager,qc.sampling.plan manager,qc.sampling.plan,cafe_qc.group_qc_manager,crud,
+access_qc_plan_inspector,qc.sampling.plan inspector,qc.sampling.plan,cafe_qc.group_qc_inspector,r,
+access_qc_plan_lab,qc.sampling.plan lab,qc.sampling.plan,cafe_qc.group_qc_lab_tech,r,
+access_qc_rule_manager,qc.sampling.acceptance.rule manager,qc.sampling.acceptance.rule,cafe_qc.group_qc_manager,crud,
+access_qc_rule_inspector,qc.sampling.acceptance.rule inspector,qc.sampling.acceptance.rule,cafe_qc.group_qc_inspector,r,
+access_qc_rule_lab,qc.sampling.acceptance.rule lab,qc.sampling.acceptance.rule,cafe_qc.group_qc_lab_tech,r,
+access_qc_point_manager,qc.point manager,qc.point,cafe_qc.group_qc_manager,crud,
+access_qc_point_inspector,qc.point inspector,qc.point,cafe_qc.group_qc_inspector,r,
+access_qc_point_lab,qc.point lab,qc.point,cafe_qc.group_qc_lab_tech,r,
+access_qc_freq_decision_manager,qc.frequency.decision manager,qc.frequency.decision,cafe_qc.group_qc_manager,crud,
+access_qc_inspection_manager,qc.inspection manager,qc.inspection,cafe_qc.group_qc_manager,crud,
+access_qc_inspection_inspector,qc.inspection inspector,qc.inspection,cafe_qc.group_qc_inspector,cru,"['|', ('assigned_user_id', '=', user.id), ('team_id.member_ids', 'in', [user.id])]"
+access_qc_inspection_lab,qc.inspection lab,qc.inspection,cafe_qc.group_qc_lab_tech,r,"[('has_lab_work', '=', True)]"
+access_qc_sample_manager,qc.sample manager,qc.sample,cafe_qc.group_qc_manager,crud,
+access_qc_sample_inspector,qc.sample inspector,qc.sample,cafe_qc.group_qc_inspector,cru,
+access_qc_sample_lab,qc.sample lab,qc.sample,cafe_qc.group_qc_lab_tech,ru,"['|', ('assigned_to', '=', user.id), ('inspection_id.has_lab_work', '=', True)]"
+access_qc_result_manager,qc.sample.result manager,qc.sample.result,cafe_qc.group_qc_manager,crud,
+access_qc_result_inspector,qc.sample.result inspector,qc.sample.result,cafe_qc.group_qc_inspector,cru,
+access_qc_result_lab,qc.sample.result lab,qc.sample.result,cafe_qc.group_qc_lab_tech,ru,"[('specification_line_id.lab_required', '=', True)]"
+access_qc_disposition_manager,qc.disposition manager,qc.disposition,cafe_qc.group_qc_manager,crud,
+access_qc_disposition_inspector,qc.disposition inspector,qc.disposition,cafe_qc.group_qc_inspector,r,
+access_qc_disposition_lab,qc.disposition lab,qc.disposition,cafe_qc.group_qc_lab_tech,r,
+access_qc_alert_manager,qc.alert manager,qc.alert,cafe_qc.group_qc_manager,crud,
+access_qc_alert_inspector,qc.alert inspector,qc.alert,cafe_qc.group_qc_inspector,r,
+access_qc_alert_lab,qc.alert lab,qc.alert,cafe_qc.group_qc_lab_tech,r,
+access_qc_point_stock_user,qc.point stock user,qc.point,stock.group_stock_user,r,
+access_qc_spec_stock_user,qc.spec stock user,qc.spec,stock.group_stock_user,r,
+access_qc_plan_stock_user,qc.sampling.plan stock user,qc.sampling.plan,stock.group_stock_user,r,
+access_qc_inspection_stock_user,qc.inspection stock user,qc.inspection,stock.group_stock_user,r,
+qc_test_comp_rule,qc.test multi-company,qc.test,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+qc_spec_comp_rule,qc.spec multi-company,qc.spec,,crud,"[('company_id', 'in', company_ids)]"
+qc_plan_comp_rule,qc.sampling.plan multi-company,qc.sampling.plan,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+qc_point_comp_rule,qc.point multi-company,qc.point,,crud,"[('company_id', 'in', company_ids)]"
+qc_team_comp_rule,qc.team multi-company,qc.team,,crud,"[('company_id', 'in', company_ids)]"
+qc_inspection_comp_rule,qc.inspection multi-company,qc.inspection,,crud,"[('company_id', 'in', company_ids)]"
+qc_alert_comp_rule,qc.alert multi-company,qc.alert,,crud,"[('company_id', 'in', company_ids)]"

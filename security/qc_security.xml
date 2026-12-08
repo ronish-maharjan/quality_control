@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="group_qc_inspector" model="res.groups">
+            <field name="name">QC Inspector</field>
+            <field name="comment">Collect samples and record inspection results. Cannot approve stock release.</field>
+        </record>
+        <record id="group_qc_lab_tech" model="res.groups">
+            <field name="name">QC Laboratory Technician</field>
+            <field name="comment">Enter laboratory results and attach reports. Cannot approve stock release.</field>
+        </record>
+        <record id="group_qc_manager" model="res.groups">
+            <field name="name">QC Manager</field>
+            <field name="comment">Configure QC, review results and approve eligible batches.</field>
+            <field name="implied_ids" eval="[(4, ref('group_qc_inspector')), (4, ref('group_qc_lab_tech'))]"/>
+        </record>
+    </data>
+</odoo>

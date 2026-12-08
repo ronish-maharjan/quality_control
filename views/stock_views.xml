@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warehouse_form_qc" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.qc</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Quality Control Configuration" name="qc_config">
+                    <group>
+                        <field name="wh_qc_stock_loc_id" readonly="1"/>
+                        <field name="qc_quarantine_loc_id"/>
+                        <field name="qc_locations_ready" invisible="1"/>
+                    </group>
+                    <group>
+                        <button name="action_configure_qc" type="object" string="Configure QC Routes &amp; Locations"
+                                class="oe_highlight" invisible="qc_locations_ready and reception_steps == 'three_steps' and delivery_steps == 'pick_ship'"/>
+                        <field name="reception_steps" readonly="1"/>
+                        <field name="delivery_steps" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_form_qc" model="ir.ui.view">
+        <field name="name">stock.picking.form.qc</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_qc_inspections" type="object" class="oe_stat_button" icon="fa-shield"
+                        invisible="not qc_inspection_ids">
+                    <span class="o_stat_text">QC Inspections</span>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

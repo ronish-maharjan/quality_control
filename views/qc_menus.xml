@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_qc_root" name="Quality Control" sequence="90"
+              groups="cafe_qc.group_qc_inspector,cafe_qc.group_qc_lab_tech"/>
+
+    <menuitem id="menu_qc_dashboard" name="Dashboard" parent="menu_qc_root" sequence="1"
+              action="qc_dashboard_action"/>
+    <menuitem id="menu_qc_inspection" name="Inspections" parent="menu_qc_root" sequence="2"
+              action="qc_inspection_action"/>
+    <menuitem id="menu_qc_sample" name="Samples" parent="menu_qc_root" sequence="3"
+              action="qc_sample_action"/>
+    <menuitem id="menu_qc_lab_result" name="Laboratory Results" parent="menu_qc_root" sequence="4"
+              action="qc_lab_result_action"/>
+    <menuitem id="menu_qc_alert" name="Quality Alerts" parent="menu_qc_root" sequence="5"
+              action="qc_alert_action"/>
+
+    <menuitem id="menu_qc_config" name="Configuration" parent="menu_qc_root" sequence="90"
+              groups="cafe_qc.group_qc_manager"/>
+    <menuitem id="menu_qc_test" name="Quality Tests" parent="menu_qc_config" sequence="1"
+              action="qc_test_action"/>
+    <menuitem id="menu_qc_spec" name="Specifications" parent="menu_qc_config" sequence="2"
+              action="qc_spec_action"/>
+    <menuitem id="menu_qc_plan" name="Sampling Plans" parent="menu_qc_config" sequence="3"
+              action="qc_plan_action"/>
+    <menuitem id="menu_qc_point" name="Quality Control Points" parent="menu_qc_config" sequence="4"
+              action="qc_point_action"/>
+    <menuitem id="menu_qc_team" name="QC Teams" parent="menu_qc_config" sequence="5"
+              action="qc_team_action"/>
+</odoo>

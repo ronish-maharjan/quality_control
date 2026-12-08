@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mt_qc_inspection" model="mail.message.subtype">
+            <field name="name">QC Inspection Updated</field>
+            <field name="res_model">qc.inspection</field>
+            <field name="default" eval="True"/>
+            <field name="description">Quality inspection state or evaluation changed</field>
+        </record>
+    </data>
+</odoo>

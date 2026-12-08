@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_qc" model="ir.ui.view">
+        <field name="name">product.template.form.qc</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_qc_inspections" type="object" class="oe_stat_button" icon="fa-clipboard">
+                    <field name="qc_inspection_count" widget="statinfo" string="Inspections"/>
+                </button>
+                <button name="action_view_qc_lab_results" type="object" class="oe_stat_button" icon="fa-flask">
+                    <field name="qc_lab_result_count" widget="statinfo" string="Lab Results"/>
+                </button>
+                <button name="action_view_qc_alerts" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                    <field name="qc_alert_count" widget="statinfo" string="Quality Alerts"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Quality" name="qc_quality_tab">
+                    <group>
+                        <group string="Quality Configuration">
+                            <field name="qc_tracking_ready" widget="boolean_toggle"/>
+                            <field name="approved_spec_id"/>
+                            <field name="qc_point_ids" widget="many2many_tags" readonly="1"/>
+                        </group>
+                        <group string="Latest Inspection">
+                            <field name="latest_inspection_id" readonly="1"/>
+                            <field name="qc_sample_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Inspection History">
+                        <field name="qc_inspection_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="source_type"/>
+                                <field name="lot_id"/>
+                                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                                       decoration-danger="state == 'rejected'"/>
+                                <field name="evaluation_result" widget="badge" decoration-success="evaluation_result == 'pass'"
+                                       decoration-danger="evaluation_result == 'fail'"/>
+                                <field name="create_date"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Laboratory Test Results (open the sample and inspection below)">
+                        <field name="qc_lab_result_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="test_id"/>
+                                <field name="sample_id"/>
+                                <field name="inspection_id"/>
+                                <field name="numeric_value"/>
+                                <field name="selected_option_id"/>
+                                <field name="result" widget="badge" decoration-success="result == 'pass'"
+                                       decoration-danger="result == 'fail'"/>
+                                <field name="failure_severity"/>
+                                <field name="tested_by"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Sample References">
+                        <field name="qc_sample_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="inspection_id"/>
+                                <field name="lot_id"/>
+                                <field name="overall_result" widget="badge" decoration-success="overall_result == 'pass'"
+                                       decoration-danger="overall_result == 'fail'"/>
+                                <field name="selected_unit_reference"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Quality Alerts">
+                        <field name="qc_alert_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="severity"/>
+                                <field name="reason"/>
+                                <field name="state"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

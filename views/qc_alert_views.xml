@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qc_alert_view_list" model="ir.ui.view">
+        <field name="name">qc.alert.list</field>
+        <field name="model">qc.alert</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="severity == 'critical'" decoration-warning="severity == 'major'">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="source_type"/>
+                <field name="severity" widget="badge" decoration-danger="severity == 'critical'"/>
+                <field name="state" widget="badge" decoration-success="state == 'closed'"/>
+                <field name="responsible_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="qc_alert_view_form" model="ir.ui.view">
+        <field name="name">qc.alert.form</field>
+        <field name="model">qc.alert</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_in_progress" type="object" string="Start Investigation"
+                            invisible="state != 'new'"/>
+                    <button name="action_close" type="object" string="Close Alert"
+                            invisible="state == 'closed'" class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="inspection_id" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="lot_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="source_type" readonly="1"/>
+                            <field name="severity"/>
+                            <field name="responsible_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Failure Reason"><field name="reason" nolabel="1"/></group>
+                    <group string="Notes"><field name="notes" nolabel="1"/></group>
+                    <div class="oe_chatter">
+                        <field name="message_ids"/>
+                        <field name="activity_ids"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="qc_alert_action" model="ir.actions.act_window">
+        <field name="name">Quality Alerts</field>
+        <field name="res_model">qc.alert</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

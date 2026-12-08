@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==================== Tests ==================== -->
+    <record id="qc_test_view_list" model="ir.ui.view">
+        <field name="name">qc.test.list</field>
+        <field name="model">qc.test</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="result_type"/>
+                <field name="uom_id"/>
+                <field name="is_lab_test"/>
+                <field name="active" invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="qc_test_view_form" model="ir.ui.view">
+        <field name="name">qc.test.form</field>
+        <field name="model">qc.test</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Test Name"/>
+                        <h1><field name="name" placeholder="e.g. Weight"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="e.g. WGT"/>
+                            <field name="result_type"/>
+                            <field name="uom_id" invisible="result_type != 'measurement'"
+                                   required="result_type == 'measurement'"/>
+                            <field name="decimal_places" invisible="result_type != 'measurement'"/>
+                        </group>
+                        <group>
+                            <field name="is_lab_test"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook invisible="result_type != 'selection'">
+                        <page string="Selection Options" name="options">
+                            <field name="option_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group string="Description">
+                        <field name="description" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="qc_test_action" model="ir.actions.act_window">
+        <field name="name">Quality Tests</field>
+        <field name="res_model">qc.test</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Define reusable tests such as Weight, Smell or Packaging.</p></field>
+    </record>
+
+    <!-- ==================== Specifications ==================== -->
+    <record id="qc_spec_view_list" model="ir.ui.view">
+        <field name="name">qc.spec.list</field>
+        <field name="model">qc.spec</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="version"/>
+                <field name="product_tmpl_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                       decoration-muted="state == 'obsolete'" decoration-warning="state == 'draft'"/>
+                <field name="effective_date"/>
+                <field name="line_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="qc_spec_view_form" model="ir.ui.view">
+        <field name="name">qc.spec.form</field>
+        <field name="model">qc.spec</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="oe_highlight"
+                            invisible="state != 'draft'" groups="cafe_qc.group_qc_manager"/>
+                    <button name="action_new_version" type="object" string="New Version"
+                            invisible="state != 'approved'" groups="cafe_qc.group_qc_manager"/>
+                    <button name="action_obsolete" type="object" string="Obsolete"
+                            invisible="state != 'approved'" groups="cafe_qc.group_qc_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,obsolete"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Specification"/>
+                        <h1><field name="name" placeholder="e.g. Bread Finished Product"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="version"/>
+                            <field name="product_tmpl_id"/>
+                            <field name="effective_date"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="approved_by" readonly="1"/>
+                            <field name="approved_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Acceptance Criteria" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="test_id"/>
+                                    <field name="result_type" invisible="1"/>
+                                    <field name="uom_id" optional="show"/>
+                                    <field name="required"/>
+                                    <field name="min_value" invisible="result_type != 'measurement'"/>
+                                    <field name="max_value" invisible="result_type != 'measurement'"/>
+                                    <field name="lab_required"/>
+                                    <field name="failure_severity"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="test_id"/>
+                                            <field name="result_type"/>
+                                            <field name="required"/>
+                                        </group>
+                                        <group>
+                                            <field name="lab_required"/>
+                                            <field name="failure_severity"/>
+                                        </group>
+                                    </group>
+                                    <group string="Numeric acceptance limits (inclusive)" invisible="result_type != 'measurement'">
+                                        <field name="min_value"/>
+                                        <field name="max_value"/>
+                                    </group>
+                                    <group string="Selection option mapping" invisible="result_type != 'selection'">
+                                        <field name="option_map_ids">
+                                            <list editable="bottom">
+                                                <field name="option_id"/>
+                                                <field name="accepted"/>
+                                                <field name="failure_severity"/>
+                                            </list>
+                                        </field>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Notes / Standard Source" name="notes">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="qc_spec_action" model="ir.actions.act_window">
+        <field name="name">Specifications</field>
+        <field name="res_model">qc.spec</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ==================== Sampling Plans ==================== -->
+    <record id="qc_plan_view_list" model="ir.ui.view">
+        <field name="name">qc.sampling.plan.list</field>
+        <field name="model">qc.sampling.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="size_method"/>
+                <field name="fixed_sample_qty"/>
+                <field name="percentage"/>
+                <field name="selection_method"/>
+                <field name="active" invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="qc_plan_view_form" model="ir.ui.view">
+        <field name="name">qc.sampling.plan.form</field>
+        <field name="model">qc.sampling.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Sampling Plan"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Sample Size">
+                            <field name="size_method"/>
+                            <field name="fixed_sample_qty" invisible="size_method != 'fixed'"/>
+                            <field name="percentage" invisible="size_method != 'percentage'"/>
+                            <field name="minimum_sample_qty"/>
+                            <field name="maximum_sample_qty"/>
+                        </group>
+                        <group string="Selection &amp; Acceptance">
+                            <field name="selection_method"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Acceptance rules — maximum failed physical sample units" invisible="1"/>
+                    <field name="acceptance_rule_ids">
+                        <list editable="bottom">
+                            <field name="severity"/>
+                            <field name="max_failed_sample_units"/>
+                        </list>
+                    </field>
+                    <group string="Notes"><field name="note" nolabel="1"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="qc_plan_action" model="ir.actions.act_window">
+        <field name="name">Sampling Plans</field>
+        <field name="res_model">qc.sampling.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ==================== QC Teams ==================== -->
+    <record id="qc_team_view_list" model="ir.ui.view">
+        <field name="name">qc.team.list</field>
+        <field name="model">qc.team</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="manager_id"/><field name="company_id"/></list>
+        </field>
+    </record>
+    <record id="qc_team_view_form" model="ir.ui.view">
+        <field name="name">qc.team.form</field>
+        <field name="model">qc.team</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <field name="manager_id"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active"/>
+                    </group>
+                    <group string="Members"><field name="member_ids" nolabel="1"/></group>
+                    <group string="Notes"><field name="note" nolabel="1"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="qc_team_action" model="ir.actions.act_window">
+        <field name="name">QC Teams</field>
+        <field name="res_model">qc.team</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ==================== Quality Control Points ==================== -->
+    <record id="qc_point_view_list" model="ir.ui.view">
+        <field name="name">qc.point.list</field>
+        <field name="model">qc.point</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="operation_type"/>
+                <field name="product_ids" optional="hide"/>
+                <field name="spec_id"/>
+                <field name="sampling_plan_id"/>
+                <field name="frequency"/>
+                <field name="priority"/>
+                <field name="active" invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="qc_point_view_form" model="ir.ui.view">
+        <field name="name">qc.point.form</field>
+        <field name="model">qc.point</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Bread Manufacturing"/></h1></div>
+                    <group>
+                        <group string="Applies To">
+                            <field name="operation_type"/>
+                            <field name="product_ids" widget="many2many_tags"/>
+                            <field name="product_category_ids" widget="many2many_tags"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Inspection Configuration">
+                            <field name="spec_id"/>
+                            <field name="sampling_plan_id"/>
+                            <field name="team_id"/>
+                            <field name="require_approval"/>
+                            <field name="priority"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Frequency">
+                        <field name="frequency"/>
+                        <field name="random_percentage" invisible="frequency != 'random'"/>
+                        <field name="periodic_interval" invisible="frequency != 'periodic'"/>
+                        <field name="trigger_count" readonly="1" invisible="frequency != 'periodic'"/>
+                    </group>
+                    <group string="Notes"><field name="note" nolabel="1"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="qc_point_action" model="ir.actions.act_window">
+        <field name="name">Quality Control Points</field>
+        <field name="res_model">qc.point</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
